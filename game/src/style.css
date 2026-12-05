@@ -1,0 +1,87 @@
+/* Word Bridge: the whole look. Warm paper, dark ink, one terracotta accent for the
+   two letters that link one word to the next. No web font, no image: system fonts only. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #efe6d4;
+  color: #23201a;
+  font-family: Georgia, 'Times New Roman', serif;
+  min-height: 100vh;
+}
+#app { max-width: 1240px; margin: 0 auto; padding: 10px 24px 12px; }
+header {
+  display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  border-bottom: 3px solid #23201a; padding-bottom: 7px; margin-bottom: 12px;
+}
+header h1 { font-size: 30px; letter-spacing: 1px; }
+header h1 .accent { color: #c2571f; }
+header .tagline { font-style: italic; color: #5a5344; font-size: 15px; }
+header .stats { margin-left: auto; display: flex; gap: 22px; font-size: 17px; font-weight: bold; }
+header .stats .timer-low { color: #c2571f; }
+main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+.panel {
+  background: #fbf7ee; border: 2px solid #23201a; border-radius: 10px;
+  box-shadow: 4px 4px 0 #23201a; padding: 13px 16px;
+}
+#board h2 { font-size: 20px; margin-bottom: 4px; }
+#need { font-size: 18px; margin-bottom: 9px; }
+#need b { color: #c2571f; font-size: 21px; }
+#bridge { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.bridge-word {
+  display: flex; align-items: center; gap: 4px;
+  background: #fffdf6; border: 2px solid #23201a; border-radius: 8px; padding: 3px 10px;
+}
+.bridge-word.bridge-start { background: #e8f0ee; }
+.bridge-word.bridge-target { background: #fdeeda; border-style: dashed; }
+.bridge-word.bridge-empty { background: transparent; border-style: dashed; border-color: #a89e86; color: #a89e86; }
+.bridge-label { font-size: 13px; letter-spacing: 2px; color: #5a5344; margin-right: 8px; min-width: 52px; }
+.bridge-tail { margin-left: auto; font-size: 15px; color: #c2571f; font-weight: bold; }
+.bridge-tail::before { content: 'last two: '; color: #5a5344; font-weight: normal; font-size: 13px; }
+.bridge-link { text-align: center; color: #c2571f; font-size: 13px; line-height: 1; }
+.tile {
+  display: inline-block; width: 30px; height: 35px; line-height: 35px; text-align: center;
+  font-size: 21px; font-weight: bold; text-transform: uppercase;
+  background: #fbf7ee; border: 2px solid #23201a; border-radius: 6px;
+}
+.tile-hot { background: #c2571f; color: #fffdf6; border-color: #8f3d12; }
+#input-row { display: flex; gap: 10px; align-items: center; }
+#word-box {
+  flex: 1; font-size: 20px; font-family: Georgia, serif; text-transform: uppercase; letter-spacing: 4px;
+  padding: 6px 12px; border: 2px solid #23201a; border-radius: 8px; background: #fffdf6; color: #23201a;
+}
+#word-box:focus { outline: 3px solid #1f6f6b; }
+button {
+  font-family: Georgia, serif; font-size: 16px; font-weight: bold; cursor: pointer;
+  background: #23201a; color: #fbf7ee; border: 2px solid #23201a; border-radius: 8px; padding: 8px 14px;
+}
+button:hover { background: #c2571f; border-color: #8f3d12; }
+button.secondary { background: #fbf7ee; color: #23201a; }
+button.secondary:hover { background: #e8f0ee; }
+#message { min-height: 24px; font-size: 16px; margin-top: 8px; font-style: italic; }
+.message-good { color: #1f6f6b; }
+.message-bad { color: #c2571f; }
+#hint { min-height: 22px; font-size: 15px; color: #1f6f6b; font-weight: bold; }
+#howto h2 { font-size: 19px; margin-bottom: 6px; }
+#howto h3 { font-size: 15px; margin: 10px 0 3px; color: #c2571f; }
+#howto p, #howto li { font-size: 15px; line-height: 1.4; }
+#howto ol, #howto ul { padding-left: 20px; }
+#howto .twist {
+  background: #fdeeda; border-left: 4px solid #c2571f; padding: 7px 10px; margin-top: 9px;
+  font-size: 15px; line-height: 1.4;
+}
+.overlay {
+  position: fixed; inset: 0; background: rgba(35, 32, 26, 0.72);
+  display: flex; align-items: center; justify-content: center; z-index: 10;
+}
+.overlay.hidden, .hidden { display: none !important; }
+.overlay .card {
+  background: #fbf7ee; border: 3px solid #23201a; border-radius: 14px; box-shadow: 8px 8px 0 #23201a;
+  max-width: 640px; width: 92%; padding: 20px 32px; text-align: center;
+}
+.overlay .card h2 { font-size: 30px; margin-bottom: 6px; }
+.overlay .card h2 .accent { color: #c2571f; }
+.overlay .card p { font-size: 17px; line-height: 1.45; margin-bottom: 8px; }
+.overlay .card .big-score { font-size: 44px; font-weight: bold; color: #c2571f; }
+.overlay .card button { margin-top: 10px; font-size: 19px; padding: 10px 24px; }
+#round-results { list-style: none; text-align: left; margin: 8px 0; font-size: 16px; }
+#round-results li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dashed #a89e86; }
+footer { margin-top: 8px; text-align: center; color: #5a5344; font-size: 13px; font-style: italic; }
