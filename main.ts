@@ -2,7 +2,7 @@
 // grader's output folder, then write the dossier the judge reads.
 // Node 22 standard library only — no install, no build step, no network.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,9 +30,14 @@ function outputDir(): string {
 }
 
 // Empty the destination (or create it) so a stale run never leaks in.
+// Only ever clears the entries *inside* the folder — never the folder
+// itself: in the grader /output is a root-owned mount point the hand-in
+// cannot delete, recreate, or chmod, so touching it aborts the run.
 function prepareEmpty(dir: string): void {
-  rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
+  for (const entry of readdirSync(dir)) {
+    rmSync(join(dir, entry), { recursive: true, force: true });
+  }
 }
 
 // Fail fast with a plain message when a folder the hand-in needs is absent.
@@ -55,14 +60,35 @@ function countFiles(dir: string): number {
 function stageFolder(root: string, out: string, name: string): void {
   requireFolder(root, name);
   cpSync(join(root, name), join(out, name), { recursive: true });
+  makeWorldReadable(join(out, name));
   console.log(`staged ${name}/ (${countFiles(join(out, name))} files)`);
+}
+
+// The grader may read the output as a different user, so every staged
+// file and folder must be world-readable after the copy.
+function makeWorldReadable(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      chmodSync(p, 0o755);
+      makeWorldReadable(p);
+    } else {
+      chmodSync(p, 0o644);
+    }
+  }
+  chmodSync(dir, 0o755);
 }
 
 // Build the dossier from what was staged and write it beside them.
 function writeDossier(out: string): void {
   const bytes = buildDossier(out, DOSSIER_CAPS);
   if (bytes.length === 0) throw new Error('buildDossier returned an empty dossier');
-  writeFileSync(join(out, 'dossier.json'), bytes);
+  const target = join(out, 'dossier.json');
+  writeFileSync(target, bytes);
+  chmodSync(target, 0o644);
+  // Verify the hand-in actually landed: present and non-empty on disk.
+  const stat = statSync(target);
+  if (!stat.isFile() || stat.size === 0) throw new Error('dossier.json missing or empty after write');
   console.log(`wrote dossier.json (${bytes.length} bytes)`);
 }
 
